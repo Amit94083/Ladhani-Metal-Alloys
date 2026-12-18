@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FaCheckCircle, FaBullseye, FaHandshake, FaLeaf } from 'react-icons/fa';
+import { FaCheckCircle, FaBullseye, FaHandshake, FaLeaf, FaCertificate, FaShieldAlt } from 'react-icons/fa';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { fadeInUp, fadeInLeft, fadeInRight, staggerContainer } from '@/animations/variants';
 import { foundingYear, yearsOfExperience } from '@/data/navigation';
@@ -16,7 +16,7 @@ const currentYear = new Date().getFullYear();
 const milestones = [
   {
     year: String(foundingYear),
-    title: 'Founded',
+    title: 'Company Founded',
     badge: 'Founded',
     variant: 'founding',
     text: 'Established as a metal stockist and trader in Bilimora, Gujarat.',
@@ -24,12 +24,12 @@ const milestones = [
   {
     year: '1990',
     title: 'Early Growth',
-    text: 'Continued developing the metal trading business.',
+    text: 'Continued developing the metal trading business and building customer relationships.',
   },
   {
     year: '1995',
     title: 'Business Development',
-    text: 'Strengthened customer relationships and business operations.',
+    text: 'Strengthened customer relationships and expanded business operations.',
   },
   {
     year: '2000',
@@ -44,7 +44,7 @@ const milestones = [
   {
     year: '2008',
     title: 'Product Portfolio',
-    text: 'Expanded product range to include a broader ferrous and non-ferrous portfolio.',
+    text: 'Expanded the product range to include a broader ferrous and non-ferrous portfolio.',
   },
   {
     year: '2013',
@@ -54,7 +54,7 @@ const milestones = [
   {
     year: '2018',
     title: 'Business Development',
-    text: 'Continued strengthening supply operations.',
+    text: 'Continued strengthening supply operations and customer relationships.',
   },
   {
     year: '2023',
@@ -63,10 +63,17 @@ const milestones = [
   },
   {
     year: String(currentYear),
-    title: `${yearsOfExperience} Years`,
+    title: `${yearsOfExperience} Years of Excellence`,
     badge: `${yearsOfExperience} Years Anniversary`,
     variant: 'anniversary',
-    text: `Celebrating ${yearsOfExperience} years of industry experience.`,
+    text: 'Celebrating four decades of industry experience and trusted metal supply.',
+  },
+  {
+    year: 'ISO 9001:2015',
+    title: 'Certified Company',
+    badge: 'Quality Management System',
+    variant: 'certification',
+    text: 'Committed to maintaining quality management standards and delivering reliable metal products and services.',
   },
 ];
 
@@ -89,16 +96,10 @@ export default function About() {
             <div className="relative rounded-2xl overflow-hidden shadow-premium aspect-[4/3]">
               <img
                 src={warehouseFacilityImg}
-                alt="Ladhani Metal Alloys Warehouse Facility"
-                className="w-full h-full object-cover object-center"
+                alt="Ladhani Metal Alloys Warehouse Facility with Overhead Crane"
+                className="w-full h-full object-cover object-[22%_center]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 glass rounded-xl px-4 py-3">
-                <div className="text-2xl font-display font-bold text-white">{yearsOfExperience}+</div>
-                <div className="text-xs text-white/70 tracking-wide">Years of Excellence</div>
-              </div>
             </div>
-            <div className="absolute -bottom-5 -right-5 w-28 h-28 border-2 border-accent/20 rounded-2xl -z-10 hidden sm:block" />
           </motion.div>
 
           {/* Text */}
@@ -121,6 +122,22 @@ export default function About() {
                   {item}
                 </div>
               ))}
+            </motion.div>
+            <motion.div
+              variants={fadeInUp}
+              className="mt-6 flex items-start gap-3.5 p-4 rounded-xl bg-bg border border-primary/15 hover:border-accent/35 transition-colors duration-300"
+            >
+              <div className="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center flex-shrink-0 mt-0.5">
+                <FaCertificate size={18} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-display font-semibold text-sm sm:text-base text-primary">
+                  ISO 9001:2015 Certified Company
+                </h3>
+                <p className="text-secondary text-xs sm:text-sm leading-relaxed mt-0.5">
+                  Committed to maintaining quality management standards across our metal sourcing, inspection and supply processes.
+                </p>
+              </div>
             </motion.div>
           </motion.div>
         </div>
@@ -157,6 +174,7 @@ export default function About() {
               {milestones.map((m, i) => {
                 const isFounding = m.variant === 'founding';
                 const isAnniversary = m.variant === 'anniversary';
+                const isCertification = m.variant === 'certification';
 
                 return (
                   <motion.div
@@ -169,26 +187,37 @@ export default function About() {
                   >
                     {/* Red circular marker */}
                     <span
-                      className={`absolute top-5 z-10 rounded-full bg-accent border-[3px] border-white shadow-md ${
-                        isFounding || isAnniversary
-                          ? 'left-[7px] sm:left-[15px] w-[18px] h-[18px] ring-4 ring-accent/20'
-                          : 'left-[8px] sm:left-[16px] w-4 h-4'
+                      className={`absolute top-5 z-10 rounded-full border-[3px] border-white shadow-md ${
+                        isCertification
+                          ? 'left-[7px] sm:left-[15px] w-[18px] h-[18px] bg-primary ring-4 ring-primary/15'
+                          : isFounding || isAnniversary
+                            ? 'left-[7px] sm:left-[15px] w-[18px] h-[18px] bg-accent ring-4 ring-accent/20'
+                            : 'left-[8px] sm:left-[16px] w-4 h-4 bg-accent'
                       }`}
                     />
 
                     {/* Milestone card */}
                     <div
-                      className={`w-full bg-white rounded-2xl p-4 sm:p-5 transition-all duration-300 ${
-                        isAnniversary
-                          ? 'border-2 border-accent/40 shadow-md shadow-accent/10 bg-gradient-to-r from-white via-white to-accent-light/40'
-                          : isFounding
-                            ? 'border border-accent/30 border-l-4 border-l-accent shadow-sm'
-                            : 'border border-gray-100 shadow-sm hover:border-gray-200 hover:shadow-md'
+                      className={`w-full min-w-0 bg-white rounded-2xl p-4 sm:p-5 transition-all duration-300 ${
+                        isCertification
+                          ? 'border-2 border-primary/20 shadow-sm hover:border-primary/35 hover:shadow-md bg-gradient-to-r from-white via-white to-primary/5'
+                          : isAnniversary
+                            ? 'border-2 border-accent/40 shadow-md shadow-accent/10 bg-gradient-to-r from-white via-white to-accent-light/40'
+                            : isFounding
+                              ? 'border border-accent/30 border-l-4 border-l-accent shadow-sm'
+                              : 'border border-gray-100 shadow-sm hover:border-gray-200 hover:shadow-md'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                        <div className="flex items-baseline gap-2.5">
-                          <span className="text-accent font-display font-bold text-lg sm:text-xl leading-none">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+                          <span
+                            className={`font-display font-bold text-lg sm:text-xl leading-none ${
+                              isCertification ? 'text-primary' : 'text-accent'
+                            }`}
+                          >
+                            {isCertification && (
+                              <FaShieldAlt className="inline-block text-accent mr-1.5 -mt-0.5" size={16} />
+                            )}
                             {m.year}
                           </span>
                           <span className="text-primary font-display font-semibold text-xs sm:text-sm">
@@ -197,10 +226,12 @@ export default function About() {
                         </div>
                         {m.badge && (
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${
-                              isAnniversary
-                                ? 'bg-accent text-white shadow-sm'
-                                : 'bg-accent/10 text-accent border border-accent/20'
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${
+                              isCertification
+                                ? 'bg-primary text-white shadow-sm'
+                                : isAnniversary
+                                  ? 'bg-accent text-white shadow-sm'
+                                  : 'bg-accent/10 text-accent border border-accent/20'
                             }`}
                           >
                             {m.badge}

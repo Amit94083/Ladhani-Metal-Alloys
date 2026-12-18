@@ -31,6 +31,34 @@ export default function QualityAssurance() {
           subtitle="Quality is non-negotiable. Every metal we supply is backed by documentation and grade verification."
         />
 
+        {/* ISO 9001:2015 Certification Highlight */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="max-w-3xl mx-auto mb-10 sm:mb-12"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/80 shadow-sm hover:border-accent/30 hover:shadow-premium transition-all duration-300">
+            <div className="w-11 h-11 rounded-xl bg-accent/10 text-accent flex items-center justify-center flex-shrink-0">
+              <FaCertificate size={20} />
+            </div>
+            <div className="min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-2">
+                <h3 className="font-display font-bold text-primary text-sm sm:text-base">
+                  ISO 9001:2015 Certified
+                </h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-white">
+                  Quality Management System
+                </span>
+              </div>
+              <p className="text-secondary text-xs sm:text-sm leading-relaxed mt-1">
+                Quality management backed by established processes and a commitment to consistent product and service quality.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Left - Image with floating badges */}
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={fadeInLeft} className="relative min-w-0">

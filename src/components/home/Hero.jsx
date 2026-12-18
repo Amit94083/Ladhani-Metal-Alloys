@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { HiChevronDown, HiArrowRight, HiPhone } from 'react-icons/hi';
-import { FaShieldAlt, FaCheckCircle, FaClipboardList, FaSlidersH } from 'react-icons/fa';
+import { FaShieldAlt, FaCheckCircle, FaClipboardList, FaSlidersH, FaCertificate } from 'react-icons/fa';
 import Button from '@/components/ui/Button';
 import { statistics, companyInfo } from '@/data/navigation';
 
@@ -82,7 +82,7 @@ export default function Hero({ scrollTo, onSelectCategory }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.45, duration: 0.6 }}
-              className="mt-5 text-[clamp(1rem,2.4vw,1.15rem)] font-display font-semibold text-primary leading-snug"
+              className="mt-5 text-[clamp(1rem,2.4vw,1.15rem)] font-display font-bold text-primary leading-snug"
             >
               Ready Stock. Custom Sourcing. Metal Solutions Tailored to Your Requirements.
             </motion.p>
@@ -94,8 +94,7 @@ export default function Hero({ scrollTo, onSelectCategory }) {
               transition={{ delay: 0.55, duration: 0.65 }}
               className="mt-3 text-sm sm:text-base md:text-lg text-secondary leading-relaxed max-w-3xl"
             >
-              Stockists &amp; Suppliers of Stainless Steel, Mild Steel, Aluminium, Brass, Copper, GI/GP Pipes, Fasteners and Industrial Raw Materials. Beyond our ready inventory, customers can request special grades, custom sizes, or additional materials not currently in stock — arranged on order, subject to availability.{' '}
-              <span className="font-semibold" style={{ color: '#CC1414' }}>Authorized Dealers of Swastik Patra.</span>
+              Stockists &amp; Suppliers of Stainless Steel, Mild Steel, Aluminium, Brass, Copper, GI/GP Pipes, Fasteners and Industrial Raw Materials. We also supply Roofing Sheets, Cement Sheets and other construction materials. Special grades, custom sizes and additional materials can also be arranged on order, subject to availability.
             </motion.p>
 
             {/* Trust pills */}
@@ -103,8 +102,14 @@ export default function Hero({ scrollTo, onSelectCategory }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.6 }}
-              className="mt-5 flex flex-wrap gap-2"
+              className="mt-5 flex flex-wrap items-center gap-2"
             >
+              <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 px-3 py-1.5 text-xs rounded-full bg-primary text-white border border-primary shadow-xs transition-colors hover:border-accent/60">
+                <FaCertificate className="text-accent flex-shrink-0" size={11} />
+                <span className="font-semibold">ISO 9001:2015 Certified</span>
+                <span className="text-white/40" aria-hidden="true">•</span>
+                <span className="text-white/85 font-medium">Quality Management System</span>
+              </span>
               {[
                 { icon: FaShieldAlt, label: 'Mill Test Certificates' },
                 { icon: FaCheckCircle, label: 'Ready Stock Available' },
