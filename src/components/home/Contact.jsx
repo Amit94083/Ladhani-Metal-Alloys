@@ -1,23 +1,87 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { motion } from 'framer-motion';
 import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaClock, FaWhatsapp, FaExternalLinkAlt } from 'react-icons/fa';
-import { HiArrowRight, HiCheckCircle } from 'react-icons/hi';
+import { HiArrowRight, HiCheckCircle, HiExclamationCircle } from 'react-icons/hi';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Button from '@/components/ui/Button';
 import { companyInfo } from '@/data/navigation';
 import { fadeInLeft, fadeInRight, fadeInUp, staggerContainer } from '@/animations/variants';
 
+const ENQUIRY_WHATSAPP_NUMBER = '919426877168';
+
+function validateIndianMobile(value) {
+  const cleaned = value.replace(/[\s\-()]/g, '').replace(/^(\+?91|0)/, '');
+  return /^[6-9]\d{9}$/.test(cleaned) || 'Enter a valid 10-digit Indian mobile number';
+}
+
+function buildWhatsAppMessage({ name, phone, email, product, message }) {
+  const selectedProduct = product?.trim() || 'General Enquiry';
+  const enquiryDetails = message?.trim() || 'Please share pricing and availability details.';
+
+  return [
+    'Hello Ladhani Metal Alloys,',
+    '',
+    'I would like to enquire about your products.',
+    '',
+    'Customer Details:',
+    `Name: ${name.trim()}`,
+    `Phone: ${phone.trim()}`,
+    `Email: ${email.trim()}`,
+    `Product Interest: ${selectedProduct}`,
+    '',
+    'Enquiry Details:',
+    enquiryDetails,
+    '',
+    'Please contact me regarding pricing, availability and further details.',
+    '',
+    'Thank you.',
+  ].join('\n');
+}
+
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [popupBlockedUrl, setPopupBlockedUrl] = useState(null);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState(null);
+  const resetTimerRef = useRef(null);
+
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
 
-  const onSubmit = async (data) => {
-    await new Promise((r) => setTimeout(r, 1000));
-    console.log('Form data:', data);
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const onSubmit = (data) => {
+    setPopupBlockedUrl(null);
+    const formattedMessage = buildWhatsAppMessage(data);
+    const whatsappUrl = `https://wa.me/${ENQUIRY_WHATSAPP_NUMBER}?text=${encodeURIComponent(formattedMessage)}`;
+
+    const whatsappWindow = window.open(whatsappUrl, '_blank');
+    const wasBlocked =
+      !whatsappWindow ||
+      whatsappWindow.closed ||
+      typeof whatsappWindow.closed === 'undefined';
+
+    if (wasBlocked) {
+      setPopupBlockedUrl(whatsappUrl);
+      return;
+    }
+
+    whatsappWindow.opener = null;
+    setLastWhatsappUrl(whatsappUrl);
     setSubmitted(true);
     reset();
-    setTimeout(() => setSubmitted(false), 5000);
+
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = setTimeout(() => {
+      setSubmitted(false);
+    }, 5000);
   };
 
   return (
@@ -143,23 +207,42 @@ export default function Contact() {
               {submitted ? (
                 <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
                   className="flex flex-col items-center justify-center py-12 sm:py-16 text-center">
-                  <HiCheckCircle className="text-accent mb-4" size={52} />
-                  <h3 className="font-display font-bold text-primary text-lg sm:text-xl mb-2">Message Sent!</h3>
-                  <p className="text-secondary text-sm">Thank you for reaching out. Our team will contact you within 24 hours.</p>
+                  <HiCheckCircle className="text-green-600 mb-4" size={52} />
+                  <h3 className="font-display font-bold text-primary text-lg sm:text-xl mb-2">WhatsApp Opened!</h3>
+                  <p className="text-secondary text-sm max-w-md mb-5">
+                    Your enquiry has been formatted for WhatsApp (+91 94268 77168). Please review and send the message in the WhatsApp window.
+                  </p>
+                  {lastWhatsappUrl && (
+                    <a
+                      href={lastWhatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-semibold transition-colors"
+                    >
+                      <FaWhatsapp size={15} />
+                      <span>Open WhatsApp Again</span>
+                    </a>
+                  )}
                 </motion.div>
               ) : (
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5">
+                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4 sm:space-y-5">
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Full Name *</label>
-                      <input {...register('name', { required: 'Name is required' })}
+                      <input {...register('name', {
+                        required: 'Full Name is required',
+                        validate: (v) => v.trim().length > 0 || 'Full Name is required',
+                      })}
                         placeholder="Your Name"
                         className={`w-full min-h-[44px] scroll-mt-24 px-4 py-3 rounded-xl border text-sm bg-white text-primary placeholder:text-gray-400 outline-none transition-colors ${errors.name ? 'border-red-400' : 'border-gray-200 focus:border-accent'}`} />
                       {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name.message}</p>}
                     </div>
                     <div>
                       <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Phone *</label>
-                      <input {...register('phone', { required: 'Phone is required' })}
+                      <input {...register('phone', {
+                        required: 'Phone number is required',
+                        validate: validateIndianMobile,
+                      })}
                         placeholder="+91 99999 00000" type="tel"
                         className={`w-full min-h-[44px] scroll-mt-24 px-4 py-3 rounded-xl border text-sm bg-white text-primary placeholder:text-gray-400 outline-none transition-colors ${errors.phone ? 'border-red-400' : 'border-gray-200 focus:border-accent'}`} />
                       {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone.message}</p>}
@@ -167,7 +250,10 @@ export default function Contact() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Email Address *</label>
-                    <input {...register('email', { required: 'Email is required', pattern: { value: /^\S+@\S+\.\S+$/, message: 'Invalid email' } })}
+                    <input {...register('email', {
+                      required: 'Email address is required',
+                      validate: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Enter a valid email address',
+                    })}
                       placeholder="you@company.com" type="email"
                       className={`w-full min-h-[44px] scroll-mt-24 px-4 py-3 rounded-xl border text-sm bg-white text-primary placeholder:text-gray-400 outline-none transition-colors ${errors.email ? 'border-red-400' : 'border-gray-200 focus:border-accent'}`} />
                     {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>}
@@ -194,8 +280,36 @@ export default function Contact() {
                       placeholder="Tell us about your requirements — grade, quantity, delivery location..."
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-accent text-sm bg-white text-primary placeholder:text-gray-400 outline-none transition-colors resize-none" />
                   </div>
+                  {popupBlockedUrl && (
+                    <div
+                      role="alert"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900"
+                    >
+                      <div className="flex items-start gap-2.5 text-xs leading-relaxed">
+                        <HiExclamationCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={16} />
+                        <span>
+                          Your browser blocked the WhatsApp popup. Your entered details have been kept—click below to open WhatsApp directly.
+                        </span>
+                      </div>
+                      <a
+                        href={popupBlockedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => {
+                          setLastWhatsappUrl(popupBlockedUrl);
+                          setPopupBlockedUrl(null);
+                          setSubmitted(true);
+                          reset();
+                        }}
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-lg bg-green-600 hover:bg-green-700 text-white text-xs font-semibold whitespace-nowrap transition-colors flex-shrink-0"
+                      >
+                        <FaWhatsapp size={14} />
+                        <span>Open WhatsApp</span>
+                      </a>
+                    </div>
+                  )}
                   <Button type="submit" size="lg" className="w-full min-h-[48px]" disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending...' : 'Send Enquiry'}
+                    {isSubmitting ? 'Opening WhatsApp...' : 'Send Enquiry'}
                     {!isSubmitting && <HiArrowRight />}
                   </Button>
                   <div className="pt-1 text-center">
