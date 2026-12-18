@@ -1,20 +1,60 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
 import { navLinks, companyInfo } from '@/data/navigation';
 import Button from '@/components/ui/Button';
 import logo from '@/assets/logo.png';
 
+const NAV_SECTION_IDS = navLinks.map((link) => link.href.replace('#', ''));
+const NAVBAR_SCROLL_OFFSET = 80;
+
+function getSectionFromHash(hash) {
+  const id = (hash || '').replace(/^#/, '');
+  return NAV_SECTION_IDS.includes(id) ? id : null;
+}
+
 export default function Navbar({ scrollTo }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+  const [activeSection, setActiveSection] = useState(
+    () => getSectionFromHash(typeof window !== 'undefined' ? window.location.hash : '') || 'hero'
+  );
+  const scrollLockRef = useRef({ targetId: null, until: 0 });
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const scrollToSection = useCallback(
+    (targetId, { updateHistory = false, instant = false } = {}) => {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+
+      setActiveSection(targetId);
+      scrollLockRef.current = {
+        targetId,
+        until: Date.now() + (instant ? 150 : 1300),
+      };
+
+      const nextHash = `#${targetId}`;
+      if (updateHistory && window.location.hash !== nextHash) {
+        window.history.pushState(null, '', targetId === 'hero' ? `${window.location.pathname}${window.location.search}#hero` : nextHash);
+      }
+
+      if (targetId === 'hero') {
+        if (!instant && scrollTo) {
+          scrollTo(0, { offset: 0 });
+        } else {
+          window.scrollTo({ top: 0, behavior: instant ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+
+      if (!instant && scrollTo) {
+        scrollTo(el, { offset: -NAVBAR_SCROLL_OFFSET });
+      } else {
+        const top = el.getBoundingClientRect().top + window.scrollY - NAVBAR_SCROLL_OFFSET;
+        window.scrollTo({ top: Math.max(0, top), behavior: instant ? 'auto' : 'smooth' });
+      }
+    },
+    [scrollTo]
+  );
 
   // Close mobile menu on Escape and prevent background scroll when open
   useEffect(() => {
@@ -37,39 +77,124 @@ export default function Navbar({ scrollTo }) {
     };
   }, [isMobileOpen]);
 
-  // Track active section
+  // Synchronize active section with scroll position, IntersectionObserver, and URL hash
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.3, rootMargin: '-80px 0px -50% 0px' }
-    );
+    const computeActiveSection = () => {
+      const scrollY = window.scrollY;
+      setIsScrolled(scrollY > 50);
 
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
+      // Keep programmatic click target highlighted while smooth scroll animates
+      const lock = scrollLockRef.current;
+      if (lock.targetId && Date.now() < lock.until) {
+        const targetEl = document.getElementById(lock.targetId);
+        if (targetEl) {
+          const dist =
+            lock.targetId === 'hero'
+              ? scrollY
+              : Math.abs(targetEl.getBoundingClientRect().top - NAVBAR_SCROLL_OFFSET);
+          if (dist > 14) {
+            return;
+          }
+        }
+      }
+      scrollLockRef.current = { targetId: null, until: 0 };
+
+      if (scrollY <= 40) {
+        setActiveSection('hero');
+        if (window.location.hash && window.location.hash !== '#hero') {
+          window.history.replaceState(null, '', '#hero');
+        }
+        return;
+      }
+
+      const nearBottom =
+        window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+      if (nearBottom) {
+        setActiveSection('contact');
+        if (window.location.hash !== '#contact') {
+          window.history.replaceState(null, '', '#contact');
+        }
+        return;
+      }
+
+      // Pick the last navbar section whose top has crossed the reading probe line below the navbar
+      const probeY = NAVBAR_SCROLL_OFFSET + Math.min(120, Math.round(window.innerHeight * 0.22));
+      let currentId = 'hero';
+
+      for (const id of NAV_SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          currentId = id;
+        }
+      }
+
+      setActiveSection(currentId);
+      const expectedHash = `#${currentId}`;
+      if (window.location.hash !== expectedHash) {
+        window.history.replaceState(null, '', expectedHash);
+      }
+    };
+
+    let rafId = null;
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        computeActiveSection();
+      });
+    };
+
+    const observer = new IntersectionObserver(scheduleSync, {
+      threshold: 0,
+      rootMargin: '-80px 0px -65% 0px',
+    });
+
+    NAV_SECTION_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+
+    // Restore hash section on initial load/refresh
+    const initialHashSection = getSectionFromHash(window.location.hash);
+    if (initialHashSection && initialHashSection !== 'hero') {
+      requestAnimationFrame(() => {
+        scrollToSection(initialHashSection, { updateHistory: false, instant: true });
+      });
+    } else {
+      computeActiveSection();
+    }
+
+    // Handle browser Back/Forward and direct hash navigation
+    const handleHashOrPop = () => {
+      const nextSection = getSectionFromHash(window.location.hash) || 'hero';
+      scrollToSection(nextSection, { updateHistory: false, instant: false });
+    };
+    window.addEventListener('popstate', handleHashOrPop);
+    window.addEventListener('hashchange', handleHashOrPop);
+
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', scheduleSync);
+      window.removeEventListener('popstate', handleHashOrPop);
+      window.removeEventListener('hashchange', handleHashOrPop);
+    };
+  }, [scrollToSection]);
 
   const handleNavClick = useCallback(
     (e, href) => {
       e.preventDefault();
       setIsMobileOpen(false);
-      const target = href.replace('#', '');
-      const el = document.getElementById(target);
-      if (el) {
-        if (scrollTo) {
-          scrollTo(el, { offset: -80 });
-        } else {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+      const targetId = href.replace('#', '');
+      scrollToSection(targetId, { updateHistory: true, instant: false });
     },
-    [scrollTo]
+    [scrollToSection]
   );
 
   return (
@@ -105,6 +230,7 @@ export default function Navbar({ scrollTo }) {
                 <a
                   key={link.label}
                   href={link.href}
+                  aria-current={activeSection === link.href.replace('#', '') ? 'location' : undefined}
                   onClick={(e) => handleNavClick(e, link.href)}
                   className={`relative px-4 py-2 text-sm font-medium transition-colors duration-300 group ${
                     activeSection === link.href.replace('#', '')
@@ -199,6 +325,7 @@ export default function Navbar({ scrollTo }) {
                   <motion.a
                     key={link.label}
                     href={link.href}
+                    aria-current={activeSection === link.href.replace('#', '') ? 'location' : undefined}
                     onClick={(e) => handleNavClick(e, link.href)}
                     initial={{ opacity: 0, x: 20 }}
                     animate={{ opacity: 1, x: 0 }}
