@@ -7,7 +7,7 @@ import warehouseFacilityImg from '@/assets/warehouse-facility.jpg';
 
 const values = [
   { icon: FaBullseye, title: 'Our Mission', text: 'To be the most reliable stockist and supplier of ferrous and non-ferrous metals, offering guaranteed quality, transparent pricing, and dependable delivery to every client.' },
-  { icon: FaHandshake, title: 'Our Vision', text: 'To be the preferred metal supply partner across India, trusted for our consistency, expertise, and commitment to building long-term client relationships.' },
+  { icon: FaHandshake, title: 'Our Vision', text: 'To be the preferred metal supply partner, trusted for our consistency, expertise, and commitment to building long-term client relationships.' },
   { icon: FaLeaf, title: 'Our Values', text: 'Integrity in pricing, transparency in documentation, and reliability in delivery — these three pillars define every interaction at Ladhani Metal Alloys.' },
 ];
 
@@ -116,7 +116,7 @@ export default function About() {
               and grade verification, giving our clients full confidence in every order.
             </motion.p>
             <motion.div variants={fadeInUp} className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {['Ready Stock Available', 'Mill Test Certificates', 'Pan-India Delivery', 'Competitive Pricing'].map((item) => (
+              {['Ready Stock Available', 'Mill Test Certificates', 'Dispatch', 'Competitive Pricing'].map((item) => (
                 <div key={item} className="flex items-center gap-2 text-sm text-gray-700">
                   <FaCheckCircle className="text-accent flex-shrink-0" size={13} />
                   {item}

@@ -8,7 +8,7 @@ const features = [
   { icon: FaAward, title: 'Certified Quality', description: 'Every lot supplied comes with mill test certificates or third-party lab reports, guaranteeing the grade and purity you specify in your order.' },
   { icon: FaCogs, title: 'Vast Product Range', description: 'Ferrous and non-ferrous metals under one roof — aluminium, zinc, copper, lead, steel, and specialty alloys across multiple grades.' },
   { icon: FaUsers, title: 'Expert Trade Team', description: `${yearsOfExperience}+ years of metals trading expertise. Our team helps you select the right grade, source at the best price, and plan your supply efficiently.` },
-  { icon: FaTruck, title: 'Pan-India Delivery', description: 'Reliable logistics network covering all major industrial hubs across India — doorstep delivery with real-time shipment tracking.' },
+  { icon: FaTruck, title: 'Dispatch Services', description: 'Reliable logistics coordination and timely dispatch support with proper consignment documentation.' },
   { icon: FaTags, title: 'Competitive Pricing', description: 'Direct sourcing from mills and smelters lets us offer market-competitive prices without compromising on quality or documentation.' },
   { icon: FaSmile, title: 'Ready Stock Always', description: 'We maintain strategic inventory so you are never caught short. Bulk or spot orders fulfilled quickly from our warehouse.' },
 ];

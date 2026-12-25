@@ -22,7 +22,7 @@ export const faqItems = [
   {
     id: 5,
     question: 'Where are you located and where do you supply?',
-    answer: 'We are based in GIDC Bilimora, Gujarat, India — strategically located near major industrial hubs. We supply across Gujarat and pan-India via our logistics network. Our location ensures fast access to clients in Surat, Vapi, Rajkot, Ahmedabad, and beyond.',
+    answer: 'We are based in GIDC Bilimora, Gujarat, India — strategically located near major industrial hubs. We supply industrial and commercial clients across Surat, Vapi, Rajkot, Ahmedabad, and other industrial hubs via coordinated dispatch and logistics.',
   },
   {
     id: 6,
@@ -32,6 +32,6 @@ export const faqItems = [
   {
     id: 7,
     question: 'What are your delivery lead times?',
-    answer: 'For in-stock materials, dispatch typically happens within 1-3 business days. For sourced or custom-grade orders, lead times are 5-10 business days depending on availability. We provide real-time shipment tracking and work with reliable logistics partners for pan-India deliveries.',
+    answer: 'For in-stock materials, dispatch typically happens within 1-3 business days. For sourced or custom-grade orders, lead times are 5-10 business days depending on availability. We provide shipment updates and work with reliable logistics partners for coordinated dispatch.',
   },
 ];

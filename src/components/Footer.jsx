@@ -1,17 +1,12 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaFacebook, FaLinkedinIn, FaTwitter, FaInstagram, FaYoutube, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
 import { footerLinks, companyInfo } from '@/data/navigation';
 import { fadeInUp, staggerContainer } from '@/animations/variants';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const socialIcons = [
-    { icon: FaFacebook, href: companyInfo.social.facebook, label: 'Facebook' },
-    { icon: FaLinkedinIn, href: companyInfo.social.linkedin, label: 'LinkedIn' },
-    { icon: FaTwitter, href: companyInfo.social.twitter, label: 'Twitter' },
-    { icon: FaInstagram, href: companyInfo.social.instagram, label: 'Instagram' },
-    { icon: FaYoutube, href: companyInfo.social.youtube, label: 'YouTube' },
-  ];
+  const emailHref = `mailto:${companyInfo.email}`;
 
   return (
     <footer className="bg-primary text-white relative overflow-hidden">
@@ -32,8 +27,8 @@ export default function Footer() {
         >
           {/* Brand Column */}
           <motion.div variants={fadeInUp} className="lg:col-span-1">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center font-display font-bold text-sm">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-xl bg-accent text-white flex items-center justify-center font-display font-bold text-sm flex-shrink-0">
                 LM
               </div>
               <div>
@@ -41,21 +36,14 @@ export default function Footer() {
                 <span className="block text-[10px] tracking-[0.25em] uppercase text-white/50">Metal Alloys</span>
               </div>
             </div>
-            <p className="text-white/60 text-sm leading-relaxed mb-6">
-              Stockists &amp; suppliers of all types of ferrous and non-ferrous metals. Quality sourcing, certified grades, pan-India delivery.
+
+            <h3 className="font-display font-semibold text-white text-sm tracking-wide mb-2">
+              Ladhani Metal Alloys
+            </h3>
+
+            <p className="text-white/70 text-sm leading-relaxed">
+              Established in 1986, Ladhani Metal Alloys deals in ferrous and non-ferrous metals, including steel, brass, copper and aluminium.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5">
-              {socialIcons.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-11 h-11 rounded-lg bg-white/8 hover:bg-accent border border-white/10 hover:border-accent flex items-center justify-center text-white/60 hover:text-white transition-all duration-300"
-                >
-                  <Icon size={15} />
-                </a>
-              ))}
-            </div>
           </motion.div>
 
           {/* Quick Links */}
@@ -64,11 +52,22 @@ export default function Footer() {
             <ul className="space-y-1.5">
               {footerLinks.quickLinks.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
-                    {link.label}
-                  </a>
+                  {link.href === '#products' ? (
+                    <Link to="/products" className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a href={`/${link.href}`} className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
+              <li>
+                <Link to="/metal-weight-calculator" className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
+                  Metal Weight Calculator
+                </Link>
+              </li>
             </ul>
           </motion.div>
 
@@ -76,11 +75,20 @@ export default function Footer() {
           <motion.div variants={fadeInUp}>
             <h4 className="font-display font-semibold text-sm tracking-wide mb-5">Our Products</h4>
             <ul className="space-y-1.5">
-              {footerLinks.products.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
-                    {link.label}
-                  </a>
+              {[
+                { label: 'All Products Catalogue', to: '/products' },
+                { label: 'Stainless Steel', to: '/products/stainless-steel' },
+                { label: 'Mild Steel', to: '/products/mild-steel' },
+                { label: 'Alloy Steel', to: '/products/alloy-steel' },
+                { label: 'Brass & Copper', to: '/products/brass' },
+                { label: 'Aluminium', to: '/products/aluminium' },
+                { label: 'GP / GI / Hot Dip', to: '/products/gp-gi-products' },
+                { label: 'Roofing Sheets', to: '/products/roofing-sheets' },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link to={item.to} className="text-white/55 hover:text-accent text-sm transition-colors duration-200 hover:translate-x-1 inline-block py-1">
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -105,9 +113,9 @@ export default function Footer() {
                   +91 94268 88896
                 </span>
               </a>
-              <a href="mailto:ladhanimetalalloys@gmail.com" className="flex items-start gap-3 text-white/55 hover:text-accent transition-colors group">
+              <a href={emailHref} className="flex items-start gap-3 text-white/55 hover:text-accent transition-colors group">
                 <FaEnvelope className="mt-1 text-accent/70 group-hover:text-accent flex-shrink-0" size={13} />
-                <span className="text-sm break-all">ladhanimetalalloys@gmail.com</span>
+                <span className="text-sm break-all">{companyInfo.email}</span>
               </a>
               <a href="https://www.google.com/maps?q=20.76610638966912,72.99884876215177" target="_blank" rel="noopener noreferrer"
                 className="flex items-start gap-3 text-white/55 hover:text-accent transition-colors group">

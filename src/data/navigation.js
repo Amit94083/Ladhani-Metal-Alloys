@@ -66,8 +66,8 @@ export const foundingYear = 1986;
 export const yearsOfExperience = new Date().getFullYear() - foundingYear;
 
 export const statistics = [
-  { id: 1, value: 1000, suffix: '+', label: 'Happy Clients' },
+  { id: 1, value: 500, suffix: '+', label: 'Happy Clients' },
   { id: 2, value: yearsOfExperience, suffix: '+', label: 'Years Experience' },
   { id: 3, value: 500, suffix: '+', label: 'Products in Stock' },
-  { id: 4, value: 5000, suffix: '+', label: 'Tons Supplied Monthly' },
+  { id: 4, value: 400, suffix: '+', label: 'Tons Supplied Monthly' },
 ];

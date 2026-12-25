@@ -859,3 +859,12 @@ export const productCategories = [
   { id: 'all', label: 'All Products' },
   ...productSections.map((s) => ({ id: s.id, label: s.label })),
 ];
+
+export {
+  catalogueCategories,
+  catalogueProducts,
+  ferrousCategories,
+  nonFerrousCategories,
+  getCategoryBySlug,
+  getProductBySlugs,
+} from './catalogueData';

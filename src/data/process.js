@@ -38,8 +38,8 @@ export const processSteps = [
   },
   {
     id: 6,
-    title: 'Pan-India Dispatch',
-    description: 'Reliable logistics network for timely doorstep delivery across India with real-time shipment tracking.',
+    title: 'Dispatch',
+    description: 'Reliable logistics support for timely dispatch and shipment updates with complete documentation.',
     icon: FaShippingFast,
     color: '#E53935',
   },

@@ -114,7 +114,7 @@ export default function Contact() {
                     className="text-primary text-sm font-semibold hover:text-accent transition-colors block">
                     {contact.phone}
                   </a>
-                  <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer"
+                  <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 mt-1 text-[11px] text-green-600 font-medium hover:text-green-700 transition-colors">
                     <FaWhatsapp size={11} /> WhatsApp
                   </a>

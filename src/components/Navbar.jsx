@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiMenuAlt3, HiX } from 'react-icons/hi';
+import { HiMenuAlt3, HiX, HiChevronDown } from 'react-icons/hi';
 import { navLinks, companyInfo } from '@/data/navigation';
+import { ferrousCategories, nonFerrousCategories } from '@/data/products';
 import Button from '@/components/ui/Button';
 import logo from '@/assets/logo.png';
 
@@ -14,12 +16,28 @@ function getSectionFromHash(hash) {
 }
 
 export default function Navbar({ scrollTo }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isProductsRoute = location.pathname.startsWith('/products');
+  const isStandalonePage = isProductsRoute || location.pathname.startsWith('/metal-weight-calculator');
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState(
-    () => getSectionFromHash(typeof window !== 'undefined' ? window.location.hash : '') || 'hero'
+  const [isProductsOpen, setIsProductsOpen] = useState(false);
+  const [isMobileProductsOpen, setIsMobileProductsOpen] = useState(false);
+  const productsMenuRef = useRef(null);
+  const [activeSection, setActiveSection] = useState(() =>
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/products')
+      ? 'products'
+      : getSectionFromHash(typeof window !== 'undefined' ? window.location.hash : '') || 'hero'
   );
   const scrollLockRef = useRef({ targetId: null, until: 0 });
+
+  const closeAllMenus = useCallback(() => {
+    setIsProductsOpen(false);
+    setIsMobileProductsOpen(false);
+    setIsMobileOpen(false);
+  }, []);
 
   const scrollToSection = useCallback(
     (targetId, { updateHistory = false, instant = false } = {}) => {
@@ -56,6 +74,38 @@ export default function Navbar({ scrollTo }) {
     [scrollTo]
   );
 
+  // Close menus whenever route pathname or hash changes
+  useEffect(() => {
+    setIsProductsOpen(false);
+    setIsMobileProductsOpen(false);
+    setIsMobileOpen(false);
+  }, [location.pathname, location.hash]);
+
+  // Outside click and Escape key handling for desktop Products dropdown
+  useEffect(() => {
+    if (!isProductsOpen) return undefined;
+
+    const handlePointerDown = (e) => {
+      if (productsMenuRef.current && !productsMenuRef.current.contains(e.target)) {
+        setIsProductsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsProductsOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProductsOpen]);
+
   // Close mobile menu on Escape and prevent background scroll when open
   useEffect(() => {
     if (!isMobileOpen) return undefined;
@@ -77,8 +127,16 @@ export default function Navbar({ scrollTo }) {
     };
   }, [isMobileOpen]);
 
-  // Synchronize active section with scroll position, IntersectionObserver, and URL hash
+  // Synchronize active section with route, scroll position, IntersectionObserver, and URL hash
   useEffect(() => {
+    if (isStandalonePage) {
+      setActiveSection(isProductsRoute ? 'products' : '');
+      const handleStandaloneScroll = () => setIsScrolled(window.scrollY > 50);
+      handleStandaloneScroll();
+      window.addEventListener('scroll', handleStandaloneScroll, { passive: true });
+      return () => window.removeEventListener('scroll', handleStandaloneScroll);
+    }
+
     const computeActiveSection = () => {
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 50);
@@ -160,7 +218,7 @@ export default function Navbar({ scrollTo }) {
     window.addEventListener('resize', scheduleSync, { passive: true });
 
     // Restore hash section on initial load/refresh
-    const initialHashSection = getSectionFromHash(window.location.hash);
+    const initialHashSection = getSectionFromHash(location.hash || window.location.hash);
     if (initialHashSection && initialHashSection !== 'hero') {
       requestAnimationFrame(() => {
         scrollToSection(initialHashSection, { updateHistory: false, instant: true });
@@ -171,6 +229,7 @@ export default function Navbar({ scrollTo }) {
 
     // Handle browser Back/Forward and direct hash navigation
     const handleHashOrPop = () => {
+      if (window.location.pathname.startsWith('/products') || window.location.pathname.startsWith('/metal-weight-calculator')) return;
       const nextSection = getSectionFromHash(window.location.hash) || 'hero';
       scrollToSection(nextSection, { updateHistory: false, instant: false });
     };
@@ -185,16 +244,35 @@ export default function Navbar({ scrollTo }) {
       window.removeEventListener('popstate', handleHashOrPop);
       window.removeEventListener('hashchange', handleHashOrPop);
     };
-  }, [scrollToSection]);
+  }, [isProductsRoute, isStandalonePage, location.pathname, location.hash, scrollToSection]);
 
   const handleNavClick = useCallback(
     (e, href) => {
       e.preventDefault();
-      setIsMobileOpen(false);
+      closeAllMenus();
       const targetId = href.replace('#', '');
+
+      if (isStandalonePage) {
+        if (targetId === 'products') {
+          navigate('/products');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        navigate(targetId === 'hero' ? '/#hero' : `/#${targetId}`);
+        return;
+      }
+
       scrollToSection(targetId, { updateHistory: true, instant: false });
     },
-    [scrollToSection]
+    [closeAllMenus, isStandalonePage, navigate, scrollToSection]
+  );
+
+  const handleProductCategoryClick = useCallback(
+    (e) => {
+      e.currentTarget?.blur?.();
+      closeAllMenus();
+    },
+    [closeAllMenus]
   );
 
   return (
@@ -226,26 +304,125 @@ export default function Navbar({ scrollTo }) {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              {navLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  aria-current={activeSection === link.href.replace('#', '') ? 'location' : undefined}
-                  onClick={(e) => handleNavClick(e, link.href)}
-                  className={`relative px-4 py-2 text-sm font-medium transition-colors duration-300 group ${
-                    activeSection === link.href.replace('#', '')
-                      ? 'text-accent'
-                      : 'text-gray-600 hover:text-primary'
-                  }`}
-                >
-                  {link.label}
-                  <span
-                    className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-accent rounded-full transition-all duration-300 ${
-                      activeSection === link.href.replace('#', '') ? 'w-5' : 'w-0 group-hover:w-5'
+              {navLinks.map((link) => {
+                const isProductsLink = link.href === '#products';
+                const isActive = activeSection === link.href.replace('#', '');
+
+                if (isProductsLink) {
+                  const isProductsHighlighted = isActive || isProductsOpen;
+                  return (
+                    <div key={link.label} ref={productsMenuRef} className="relative">
+                      <button
+                        type="button"
+                        aria-expanded={isProductsOpen}
+                        aria-haspopup="true"
+                        aria-current={isActive ? 'location' : undefined}
+                        onClick={() => setIsProductsOpen((prev) => !prev)}
+                        className={`relative px-4 py-2 text-sm font-medium transition-colors duration-300 inline-flex items-center gap-1 cursor-pointer group ${
+                          isProductsHighlighted ? 'text-accent' : 'text-gray-600 hover:text-primary'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <HiChevronDown
+                          size={14}
+                          className={`opacity-70 transition-transform duration-200 ${
+                            isProductsOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                        <span
+                          className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-accent rounded-full transition-all duration-300 ${
+                            isProductsHighlighted ? 'w-5' : 'w-0 group-hover:w-5'
+                          }`}
+                        />
+                      </button>
+
+                      {/* State-controlled Products Dropdown */}
+                      {isProductsOpen && (
+                        <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 z-50 w-[520px]">
+                          <div className="bg-white rounded-xl border border-gray-200 shadow-xl p-5">
+                            <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+                              <div>
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-accent block">
+                                  Industrial Metal Catalogue
+                                </span>
+                                <span className="text-xs text-secondary">
+                                  Browse Ferrous &amp; Non-Ferrous categories
+                                </span>
+                              </div>
+                              <Link
+                                to="/products"
+                                onClick={handleProductCategoryClick}
+                                className="text-xs font-semibold text-white bg-accent hover:bg-accent-dark px-3 py-1.5 rounded-lg transition-colors"
+                              >
+                                All Products →
+                              </Link>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+                                  Ferrous Metals
+                                </div>
+                                <ul className="space-y-1">
+                                  {ferrousCategories.map((cat) => (
+                                    <li key={cat.slug}>
+                                      <Link
+                                        to={`/products/${cat.slug}`}
+                                        onClick={handleProductCategoryClick}
+                                        className="block px-2 py-1 rounded-md text-xs font-medium text-gray-700 hover:bg-bg hover:text-accent transition-colors"
+                                      >
+                                        {cat.name}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+
+                              <div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-2">
+                                  Non-Ferrous Metals
+                                </div>
+                                <ul className="space-y-1">
+                                  {nonFerrousCategories.map((cat) => (
+                                    <li key={cat.slug}>
+                                      <Link
+                                        to={`/products/${cat.slug}`}
+                                        onClick={handleProductCategoryClick}
+                                        className="block px-2 py-1 rounded-md text-xs font-medium text-gray-700 hover:bg-bg hover:text-accent transition-colors"
+                                      >
+                                        {cat.name}
+                                      </Link>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    className={`relative px-4 py-2 text-sm font-medium transition-colors duration-300 group ${
+                      isActive ? 'text-accent' : 'text-gray-600 hover:text-primary'
                     }`}
-                  />
-                </a>
-              ))}
+                  >
+                    {link.label}
+                    <span
+                      className={`absolute bottom-0 left-1/2 -translate-x-1/2 h-0.5 bg-accent rounded-full transition-all duration-300 ${
+                        isActive ? 'w-5' : 'w-0 group-hover:w-5'
+                      }`}
+                    />
+                  </a>
+                );
+              })}
             </div>
 
             {/* CTA + Mobile Toggle */}
@@ -321,24 +498,101 @@ export default function Navbar({ scrollTo }) {
               </div>
 
               <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-1">
-                {navLinks.map((link, i) => (
-                  <motion.a
-                    key={link.label}
-                    href={link.href}
-                    aria-current={activeSection === link.href.replace('#', '') ? 'location' : undefined}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.04 + 0.1 }}
-                    className={`flex items-center min-h-[44px] px-4 py-2.5 rounded-xl text-base font-medium transition-colors ${
-                      activeSection === link.href.replace('#', '')
-                        ? 'text-accent bg-accent/5'
-                        : 'text-gray-700 hover:text-accent hover:bg-gray-50'
-                    }`}
-                  >
-                    {link.label}
-                  </motion.a>
-                ))}
+                {navLinks.map((link, i) => {
+                  const isProductsLink = link.href === '#products';
+                  if (isProductsLink) {
+                    return (
+                      <div key={link.label} className="rounded-xl overflow-hidden">
+                        <button
+                          type="button"
+                          aria-expanded={isMobileProductsOpen}
+                          onClick={() => setIsMobileProductsOpen((prev) => !prev)}
+                          className={`flex items-center justify-between w-full min-h-[44px] px-4 py-2.5 rounded-xl text-base font-medium transition-colors cursor-pointer ${
+                            activeSection === 'products' || isMobileProductsOpen
+                              ? 'text-accent bg-accent/5'
+                              : 'text-gray-700 hover:text-accent hover:bg-gray-50'
+                          }`}
+                        >
+                          <span>{link.label}</span>
+                          <HiChevronDown
+                            size={18}
+                            className={`transition-transform duration-200 ${
+                              isMobileProductsOpen ? 'rotate-180 text-accent' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {isMobileProductsOpen && (
+                          <div className="mt-1 ml-2 pl-3 border-l-2 border-gray-200 space-y-3 py-2">
+                            <Link
+                              to="/products"
+                              onClick={handleProductCategoryClick}
+                              className="inline-flex items-center justify-between w-full px-3 py-2 rounded-lg text-xs font-semibold text-white bg-accent hover:bg-accent-dark transition-colors"
+                            >
+                              <span>All Products</span>
+                              <span>→</span>
+                            </Link>
+
+                            <div>
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-primary px-2 mb-1">
+                                Ferrous Metals
+                              </div>
+                              <div className="space-y-0.5">
+                                {ferrousCategories.map((cat) => (
+                                  <Link
+                                    key={cat.slug}
+                                    to={`/products/${cat.slug}`}
+                                    onClick={handleProductCategoryClick}
+                                    className="block px-2 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50 hover:text-accent transition-colors"
+                                  >
+                                    {cat.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-primary px-2 mb-1">
+                                Non-Ferrous Metals
+                              </div>
+                              <div className="space-y-0.5">
+                                {nonFerrousCategories.map((cat) => (
+                                  <Link
+                                    key={cat.slug}
+                                    to={`/products/${cat.slug}`}
+                                    onClick={handleProductCategoryClick}
+                                    className="block px-2 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50 hover:text-accent transition-colors"
+                                  >
+                                    {cat.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <motion.a
+                      key={link.label}
+                      href={link.href}
+                      aria-current={activeSection === link.href.replace('#', '') ? 'location' : undefined}
+                      onClick={(e) => handleNavClick(e, link.href)}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.04 + 0.1 }}
+                      className={`flex items-center min-h-[44px] px-4 py-2.5 rounded-xl text-base font-medium transition-colors ${
+                        activeSection === link.href.replace('#', '')
+                          ? 'text-accent bg-accent/5'
+                          : 'text-gray-700 hover:text-accent hover:bg-gray-50'
+                      }`}
+                    >
+                      {link.label}
+                    </motion.a>
+                  );
+                })}
               </div>
 
               <div className="mt-auto p-4 sm:p-5 border-t border-gray-100 flex-shrink-0 bg-white">
