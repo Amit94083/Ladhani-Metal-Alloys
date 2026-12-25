@@ -19,7 +19,8 @@ export default function Navbar({ scrollTo }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isProductsRoute = location.pathname.startsWith('/products');
-  const isStandalonePage = isProductsRoute || location.pathname.startsWith('/metal-weight-calculator');
+  const isHomePage = location.pathname === '/' || location.pathname === '';
+  const isStandalonePage = !isHomePage;
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);

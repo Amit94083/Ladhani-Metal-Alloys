@@ -241,11 +241,15 @@ export default function Contact() {
       }
 
       if (!response.ok || !payload?.ok) {
+        const isHtmlFallback =
+          !payload && !(response.headers.get('content-type') || '').includes('application/json');
         const msg =
           response.status === 413
             ? 'Total upload size exceeded the server request limit. Please reduce attachment sizes or use our direct phone/WhatsApp options below.'
-            : payload?.error ||
-              `Enquiry submission could not be completed (HTTP ${response.status}). Please try again or contact us directly below.`;
+            : isHtmlFallback
+              ? 'Server enquiry API is unavailable in local preview mode. On Vercel deployment, configure RESEND_API_KEY, or contact us directly by Phone or WhatsApp below.'
+              : payload?.error ||
+                `Enquiry submission could not be completed (HTTP ${response.status}). Please try again or contact us directly below.`;
         setSubmitError(msg);
         return;
       }

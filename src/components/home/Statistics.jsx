@@ -14,8 +14,8 @@ export default function Statistics() {
       <div
         className="absolute inset-0 opacity-[0.04]"
         style={{
-          backgroundImage: `linear-gradient(rgba(245,124,0,0.5) 1px, transparent 1px),
-                            linear-gradient(90deg, rgba(245,124,0,0.5) 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(rgba(204,20,20,0.45) 1px, transparent 1px),
+                            linear-gradient(90deg, rgba(204,20,20,0.45) 1px, transparent 1px)`,
           backgroundSize: '50px 50px',
         }}
       />

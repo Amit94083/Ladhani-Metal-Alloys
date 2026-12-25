@@ -15,8 +15,8 @@ export default function CTA({ scrollTo }) {
       <div
         className="absolute inset-0 opacity-[0.06]"
         style={{
-          backgroundImage: `radial-gradient(circle at 30% 50%, rgba(245,124,0,0.6), transparent 60%),
-                            radial-gradient(circle at 70% 50%, rgba(255,152,0,0.4), transparent 60%)`,
+          backgroundImage: `radial-gradient(circle at 30% 50%, rgba(204,20,20,0.6), transparent 60%),
+                            radial-gradient(circle at 70% 50%, rgba(204,20,20,0.35), transparent 60%)`,
         }}
       />
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent" />
@@ -36,7 +36,7 @@ export default function CTA({ scrollTo }) {
             <span className="gradient-text"> Custom Sourcing.</span>
           </h2>
           <p className="mt-4 sm:mt-5 text-white/60 text-base sm:text-lg max-w-xl mx-auto">
-            Join 1,000+ industrial buyers who rely on Ladhani Metal Alloys for consistent, certified supply of ferrous and non-ferrous metals.
+            Join 500+ industrial buyers who rely on Ladhani Metal Alloys for consistent, certified supply of ferrous and non-ferrous metals.
           </p>
 
           <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row flex-wrap justify-center gap-3 sm:gap-4">

@@ -18,6 +18,8 @@ import ProductDetailPage from '@/pages/products/ProductDetailPage';
 import MsGratingsPage from '@/pages/products/MsGratingsPage';
 import MsWalkwayPanelsPage from '@/pages/products/MsWalkwayPanelsPage';
 import MetalWeightCalculatorPage from '@/pages/MetalWeightCalculatorPage';
+import NotFoundPage from '@/pages/NotFoundPage';
+import LegalPage from '@/pages/LegalPage';
 import { getStainlessGradeBySlug } from '@/data/stainlessSteel';
 import { resolveStainlessProductBySlug } from '@/data/stainlessSteelProducts';
 import { useLenis } from '@/hooks';
@@ -66,7 +68,9 @@ export default function App() {
         <Route path="/products/:categorySlug" element={<MaterialCategoryPage scrollTo={scrollTo} />} />
         <Route path="/products/:categorySlug/:productSlug" element={<ProductDetailPage scrollTo={scrollTo} />} />
         <Route path="/metal-weight-calculator" element={<MetalWeightCalculatorPage scrollTo={scrollTo} />} />
-        <Route path="*" element={<Home scrollTo={scrollTo} />} />
+        <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
       <BackToTop scrollTo={scrollTo} />

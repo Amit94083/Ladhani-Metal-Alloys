@@ -14,10 +14,11 @@ export default function CatalogueCard({
   ctaLabel = 'View Details',
 }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const badgeStyle =
     badgeTone === 'non-ferrous'
-      ? 'bg-amber-50 text-amber-900 border-amber-200'
+      ? 'bg-accent-light text-accent border-accent/20'
       : badgeTone === 'form'
         ? 'bg-gray-100 text-primary border-gray-200'
         : 'bg-primary/5 text-primary border-primary/15';
@@ -29,7 +30,7 @@ export default function CatalogueCard({
     >
       {/* Image */}
       <div className="relative aspect-[4/3] w-full bg-gray-100 overflow-hidden flex-shrink-0">
-        {image ? (
+        {image && !imgFailed ? (
           <>
             {!imgLoaded && <div className="absolute inset-0 bg-gray-200 animate-pulse" aria-hidden="true" />}
             <img
@@ -38,6 +39,12 @@ export default function CatalogueCard({
               loading="lazy"
               decoding="async"
               onLoad={() => setImgLoaded(true)}
+              onError={() => {
+                setImgFailed(true);
+                if (import.meta.env.DEV) {
+                  console.error(`Failed to load catalogue image: ${image}`);
+                }
+              }}
               className={`w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105 ${
                 imgLoaded ? 'opacity-100' : 'opacity-0'
               }`}

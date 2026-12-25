@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaWhatsapp } from 'react-icons/fa';
 import { footerLinks, companyInfo } from '@/data/navigation';
 import { fadeInUp, staggerContainer } from '@/animations/variants';
 
@@ -117,6 +117,15 @@ export default function Footer() {
                 <FaEnvelope className="mt-1 text-accent/70 group-hover:text-accent flex-shrink-0" size={13} />
                 <span className="text-sm break-all">{companyInfo.email}</span>
               </a>
+              <a
+                href={`https://wa.me/${companyInfo.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello Ladhani Metal Alloys, I would like to enquire about your metal products.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-start gap-3 text-white/55 hover:text-accent transition-colors group"
+              >
+                <FaWhatsapp className="mt-1 text-accent/70 group-hover:text-accent flex-shrink-0" size={14} />
+                <span className="text-sm">WhatsApp: +91 94268 77168</span>
+              </a>
               <a href="https://www.google.com/maps?q=20.76610638966912,72.99884876215177" target="_blank" rel="noopener noreferrer"
                 className="flex items-start gap-3 text-white/55 hover:text-accent transition-colors group">
                 <FaMapMarkerAlt className="mt-1 text-accent/70 group-hover:text-accent flex-shrink-0" size={13} />
@@ -132,8 +141,8 @@ export default function Footer() {
             © {currentYear} {companyInfo.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <a href="#" className="text-white/40 hover:text-white/70 text-xs transition-colors">Privacy Policy</a>
-            <a href="#" className="text-white/40 hover:text-white/70 text-xs transition-colors">Terms of Service</a>
+            <Link to="/privacy-policy" className="text-white/40 hover:text-white/70 text-xs transition-colors">Privacy Policy</Link>
+            <Link to="/terms-of-service" className="text-white/40 hover:text-white/70 text-xs transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>

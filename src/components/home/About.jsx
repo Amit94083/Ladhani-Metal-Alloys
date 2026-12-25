@@ -59,7 +59,7 @@ const milestones = [
   {
     year: '2023',
     title: 'Business Achievement',
-    text: 'Crossed 1,000+ satisfied clients and 5,000+ MT monthly supply volume.',
+    text: 'Crossed 500+ satisfied clients and 400+ MT monthly supply volume.',
   },
   {
     year: String(currentYear),
@@ -111,7 +111,7 @@ export default function About() {
               copper, lead, steel, and specialty alloys — always available, always certified.
             </motion.p>
             <motion.p variants={fadeInUp} className="mt-4 text-secondary leading-relaxed text-sm sm:text-base">
-              We serve 1,000+ industrial clients across the automobile, electrical, construction,
+              We serve 500+ industrial clients across the automobile, electrical, construction,
               and engineering sectors. Every lot we supply comes with proper mill test certificates
               and grade verification, giving our clients full confidence in every order.
             </motion.p>

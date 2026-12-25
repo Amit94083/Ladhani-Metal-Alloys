@@ -22,7 +22,7 @@ export default function WhyChooseUs() {
         <SectionHeading
           label="Why Choose Us"
           title="The Ladhani Advantage"
-          subtitle="Six reasons why 1,000+ industrial buyers choose Ladhani Metal Alloys as their trusted ferrous and non-ferrous metals supplier."
+          subtitle="Six reasons why 500+ industrial buyers choose Ladhani Metal Alloys as their trusted ferrous and non-ferrous metals supplier."
         />
 
         <motion.div
