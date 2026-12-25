@@ -1,4 +1,3 @@
-import { useState, useCallback } from 'react';
 import Hero from '@/components/home/Hero';
 import About from '@/components/home/About';
 import WhyChooseUs from '@/components/home/WhyChooseUs';
@@ -14,19 +13,13 @@ import CTA from '@/components/home/CTA';
 import Contact from '@/components/home/Contact';
 
 export default function Home({ scrollTo }) {
-  const [categoryTrigger, setCategoryTrigger] = useState(null);
-
-  const handleHeroCategorySelect = useCallback((category) => {
-    setCategoryTrigger({ category, nonce: Date.now() });
-  }, []);
-
   return (
     <main>
-      <Hero scrollTo={scrollTo} onSelectCategory={handleHeroCategorySelect} />
+      <Hero scrollTo={scrollTo} />
       <About />
       <WhyChooseUs />
       <Statistics />
-      <Products scrollTo={scrollTo} categoryTrigger={categoryTrigger} />
+      <Products scrollTo={scrollTo} />
       <Process />
       <Industries />
       <QualityAssurance />
